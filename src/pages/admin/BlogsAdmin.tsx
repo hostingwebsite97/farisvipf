@@ -49,7 +49,7 @@ export default function BlogsAdmin() {
   );
 
   useEffect(() => {
-    const saved = localStorage.getItem('faris_blogs');
+    const saved = localStorage.getItem('faris_blogs_v2');
     if (saved) {
       try {
         setBlogs(JSON.parse(saved));
@@ -63,7 +63,7 @@ export default function BlogsAdmin() {
 
   const saveBlogs = (updated: BlogPost[]) => {
     setBlogs(updated);
-    localStorage.setItem('faris_blogs', JSON.stringify(updated));
+    localStorage.setItem('faris_blogs_v2', JSON.stringify(updated));
   };
 
   const handleDragEnd = (event: any) => {
