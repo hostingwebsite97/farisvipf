@@ -212,7 +212,7 @@ export const ZIYARAT_CIRCUITS: Record<'makkah' | 'madinah', ZiyaratCircuit> = {
         description: 'The Prophet\'s Mosque, containing the Sacred Rawdah and the resting place of Prophet Muhammad (PBUH), Abu Bakr (RA), and Umar (RA).',
         historicalSignificance: 'One prayer here is rewarded more than 1,000 prayers elsewhere (Sahih Bukhari).',
         visitingTips: 'Chauffeur will meet you at your designated Markaziah hotel driveway (Northern/Southern/Central area).',
-        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/fb/Masjid_Nabawi._Medina%2C_Saudi_Arabia.jpg',
+        imageUrl: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=800&q=80',
         highlightBadge: 'Starting Point'
       },
       {
