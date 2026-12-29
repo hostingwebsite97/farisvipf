@@ -85,7 +85,7 @@ export default function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/dashboard" element={<UserDashboard />} />
               {/* Catch all */}
-              <Route path="*" element={<div className="container mx-auto py-20 text-center"><h2>Page coming soon</h2></div>} />
+              <Route path="*" element={<div className="container mx-auto py-20 text-center"><h2>404 — Page not found</h2><p>The page you are looking for does not exist.</p><a href="/" className="underline font-bold">Go to homepage</a></div>} />
             </Routes>
           </Suspense>
         </main>
