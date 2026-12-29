@@ -17,7 +17,7 @@ export default function Contact() {
   const [status, setStatus] = useState('');
 
   const websiteUrl = 'https://farisvipumrahtransport.com/';
-  const whatsappUrl = settings?.phoneNumber ? `https://wa.me/${settings.phoneNumber.replace(/[^0-9]/g, '')}` : 'https://wa.me/966576124752';
+  const whatsappUrl = settings?.phoneNumber ? `https://wa.me/${settings.phoneNumber.replace(/[^0-9]/g, '')}` : 'https://wa.me/966558327508';
 
   const webQrRef = useRef<HTMLDivElement>(null);
   const waQrRef = useRef<HTMLDivElement>(null);
@@ -86,7 +86,7 @@ export default function Contact() {
             <p className="text-xs text-gray-500 font-medium mb-4">{t('phone_whatsapp_card_desc') || 'Instant dispatch & inquiries'}</p>
             {settings ? (
               <button onClick={() => openWhatsApp('contact')} className="text-[var(--color-saudi-green)] font-extrabold text-base hover:underline cursor-pointer" dir="ltr">{settings.phoneNumber}</button>
-            ) : <span className="font-extrabold text-base text-[var(--color-saudi-green)]" dir="ltr">+966 57 612 4752</span>}
+            ) : <span className="font-extrabold text-base text-[var(--color-saudi-green)]" dir="ltr">+966 55 832 7508</span>}
           </div>
           
           <div className="bg-white p-8 rounded-2xl shadow-xs border border-slate-200 text-center flex flex-col items-center">

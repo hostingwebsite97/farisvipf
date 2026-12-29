@@ -205,7 +205,7 @@ export default function Booking() {
                 {isAr ? 'للمسارات الخاصة والرحلات المخصصة، تحدث مباشرة مع مشرفي التنسيق عبر الواتساب.' : 'For custom itineraries, Taif day trips, or fleet reservations for 20+ pilgrims, connect directly with our dispatch supervisors.'}
               </p>
               <a 
-                href="https://wa.me/966576124752?text=Assalamu%20Alaikum!%20I%20need%20assistance%20with%20custom%20VIP%20Umrah%20transportation."
+                href="https://wa.me/966558327508?text=Assalamu%20Alaikum!%20I%20need%20assistance%20with%20custom%20VIP%20Umrah%20transportation."
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white py-3 px-4 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-md active:scale-98"

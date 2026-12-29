@@ -78,7 +78,8 @@ export const getDetailedSpecs = (vehicle: Vehicle, isAr: boolean = false) => {
 export default function Vehicles() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
-  const { companyName } = useSiteSettings();
+  const siteSettings = useSiteSettings();
+  const { companyName } = siteSettings;
   const { vehicleVersion } = useBookingTracker();
   const { openWhatsApp } = useWhatsApp();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -405,7 +406,7 @@ export default function Vehicles() {
         </div>
       </section>
 
-      <AdBanner dataAdSlot="vehicles-bottom" />
+      <AdBanner slotId={siteSettings.adsenseArticleSlot} />
       <PageCustomRenderer pageKey="vehicles" position="bottom" />
     </div>
   );

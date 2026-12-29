@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { useWhatsApp } from '../hooks/useWhatsApp';
 import AdBanner from '../components/AdBanner';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PageCustomRenderer from '../components/PageCustomRenderer';
 
@@ -14,6 +15,7 @@ export default function Services() {
   const isAr = i18n.language === 'ar';
   const navigate = useNavigate();
   const { openWhatsApp } = useWhatsApp();
+  const siteSettings = useSiteSettings();
 
   const destinationHubs = [
     {
@@ -292,7 +294,7 @@ export default function Services() {
 
           {/* Ad Banner */}
           <div className="mt-12">
-            <AdBanner dataAdSlot="services-page-bottom" />
+            <AdBanner slotId={siteSettings.adsenseArticleSlot} />
           </div>
 
           {/* FAST DISPATCH BANNER */}

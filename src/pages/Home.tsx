@@ -485,7 +485,7 @@ export default function Home() {
                   {t('book_instant_transfer')} <ArrowRight size={13} className="rtl:rotate-180" />
                 </Link>
                 <a 
-                  href="https://wa.me/966576124752?text=Assalamu%20Alaikum!%20I%20would%20like%20to%20inquire%20about%20Umrah%20transfers."
+                  href="https://wa.me/966558327508?text=Assalamu%20Alaikum!%20I%20would%20like%20to%20inquire%20about%20Umrah%20transfers."
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-xs sm:text-sm font-bold text-[var(--color-saudi-green)] hover:underline flex items-center gap-1.5"
@@ -699,7 +699,7 @@ export default function Home() {
                   <Compass size={13} /> {t('interactive_route_map')} <ArrowRight size={13} className="rtl:rotate-180" />
                 </Link>
                 <a 
-                  href="https://wa.me/966576124752?text=Assalamu%20Alaikum!%20I%20would%20like%20to%20book%20a%20private%20Ziyarat%20tour."
+                  href="https://wa.me/966558327508?text=Assalamu%20Alaikum!%20I%20would%20like%20to%20book%20a%20private%20Ziyarat%20tour."
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="bg-[var(--color-saudi-green)] hover:bg-emerald-800 text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 shadow-md"

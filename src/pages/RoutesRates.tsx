@@ -7,6 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useWhatsApp } from '../hooks/useWhatsApp';
 import { Helmet } from 'react-helmet-async';
 import AdBanner from '../components/AdBanner';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import PageCustomRenderer from '../components/PageCustomRenderer';
 import { 
   FLEET_VEHICLES_DATA, 
@@ -20,6 +21,7 @@ import { useVehiclesSnapshot } from '../hooks/useVehiclesSnapshot';
 
 export default function RoutesRates() {
   const { t, i18n } = useTranslation();
+  const siteSettings = useSiteSettings();
   const isAr = i18n.language === 'ar';
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -601,7 +603,7 @@ export default function RoutesRates() {
 
           {/* Ad Banner */}
           <div className="mt-12">
-            <AdBanner dataAdSlot="routes-rates-bottom" />
+            <AdBanner slotId={siteSettings.adsenseArticleSlot} />
           </div>
 
         </div>
