@@ -18,16 +18,12 @@ import PageBuilderAdmin from "./PageBuilderAdmin";
 import ReviewsAdmin from "./ReviewsAdmin";
 import DriversAdmin from "./DriversAdmin";
 import UsersAdmin from './UsersAdmin';
-import ActivityAdmin from './ActivityAdmin';
-import AuditTimelineAdmin from './AuditTimelineAdmin';
-import SystemHealthAdmin from './SystemHealthAdmin';
 import BlogsAdmin from './BlogsAdmin';
-import BookingSyncDiagnosticsAdmin from './BookingSyncDiagnosticsAdmin';
 import ArchivedBookingsAdmin from './ArchivedBookingsAdmin';
 import AdminGuideTab from './AdminGuideTab';
 import DriverPerformanceAdmin from './DriverPerformanceAdmin';
 import LanguageSwitcher from "../../components/LanguageSwitcher";
-import { Eye, UserCheck, Activity, Clock, HelpCircle, Database } from 'lucide-react';
+import { Eye, UserCheck, HelpCircle } from 'lucide-react';
 import { clearAppCache } from '../../utils/registerServiceWorker';
 
 
@@ -301,11 +297,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: string }) 
     navGroups.push({
       group: i18n.language === 'ar' ? 'الأمان والصلاحيات العليا' : 'Master Security & Audit',
       items: [
-        { id: 'users', icon: ShieldCheck, label: i18n.language === 'ar' ? 'إدارة المسؤولين' : 'Admin Users' },
-        { id: 'activity', icon: Activity, label: i18n.language === 'ar' ? 'سجل النشاط' : 'Activity Logs' },
-        { id: 'audit_timeline', icon: Clock, label: i18n.language === 'ar' ? 'الخط الزمني للتعديلات' : 'Audit Timeline' },
-        { id: 'system_health', icon: Database, label: i18n.language === 'ar' ? 'صحة النظام والحماية' : 'System Health & Security' },
-        { id: 'booking_diagnostics', icon: Activity, label: i18n.language === 'ar' ? 'تشخيص ومزامنة الحجوزات' : 'Booking Sync Diagnostics' }
+        { id: 'users', icon: ShieldCheck, label: i18n.language === 'ar' ? 'إدارة المسؤولين' : 'Admin Users' }
       ]
     });
   }
@@ -520,10 +512,6 @@ export default function AdminDashboard({ initialTab }: { initialTab?: string }) 
             {activeTab === 'testimonials' && <ReviewsAdmin />}
             {activeTab === 'page_builder' && <PageBuilderAdmin />}
             {activeTab === 'users' && <UsersAdmin />}
-            {activeTab === 'activity' && <ActivityAdmin />}
-            {activeTab === 'audit_timeline' && <AuditTimelineAdmin />}
-            {activeTab === 'system_health' && <SystemHealthAdmin />}
-            {activeTab === 'booking_diagnostics' && <BookingSyncDiagnosticsAdmin />}
             {activeTab === 'admin_guide' && <AdminGuideTab />}
           </div>
         </div>

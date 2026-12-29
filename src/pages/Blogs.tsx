@@ -13,17 +13,11 @@ export default function Blogs() {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem('faris_blogs_v2');
-    if (saved) {
-      try {
-        setBlogs(JSON.parse(saved));
-      } catch {
-        setBlogs(INITIAL_BLOGS);
-      }
-    } else {
-      setBlogs(INITIAL_BLOGS);
-      localStorage.setItem('faris_blogs_v2', JSON.stringify(INITIAL_BLOGS));
-    }
+    // Database-backed blogs: same content in every browser/device.
+    fetch('/api/blogs')
+      .then(r => r.json())
+      .then(data => setBlogs(Array.isArray(data) && data.length ? data : INITIAL_BLOGS))
+      .catch(() => setBlogs(INITIAL_BLOGS));
   }, []);
 
   const filteredBlogs = blogs.filter(b => {

@@ -49,21 +49,20 @@ export default function BlogsAdmin() {
   );
 
   useEffect(() => {
-    const saved = localStorage.getItem('faris_blogs_v2');
-    if (saved) {
-      try {
-        setBlogs(JSON.parse(saved));
-      } catch {
-        setBlogs(INITIAL_BLOGS);
-      }
-    } else {
-      setBlogs(INITIAL_BLOGS);
-    }
+    fetch('/api/blogs')
+      .then(r => r.json())
+      .then(data => setBlogs(Array.isArray(data) && data.length ? data : INITIAL_BLOGS))
+      .catch(() => setBlogs(INITIAL_BLOGS));
   }, []);
 
   const saveBlogs = (updated: BlogPost[]) => {
     setBlogs(updated);
-    localStorage.setItem('faris_blogs_v2', JSON.stringify(updated));
+    // Save to server database so all browsers/devices stay in sync.
+    fetch('/api/admin/blogs', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('adminToken')}` },
+      body: JSON.stringify({ blogs: updated })
+    }).catch(() => {});
   };
 
   const handleDragEnd = (event: any) => {

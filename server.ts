@@ -215,6 +215,22 @@ async function ensureTablesExist() {
       // Column may already exist
     }
     await db.run(sql`
+      CREATE TABLE IF NOT EXISTS blogs (
+        id TEXT PRIMARY KEY,
+        title_en TEXT NOT NULL,
+        title_ar TEXT,
+        excerpt_en TEXT,
+        excerpt_ar TEXT,
+        content_en TEXT,
+        content_ar TEXT,
+        image TEXT,
+        category TEXT,
+        date TEXT,
+        author TEXT,
+        sort_order INTEGER DEFAULT 0
+      );
+    `);
+    await db.run(sql`
       CREATE TABLE IF NOT EXISTS whatsapp_settings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         phone_number TEXT NOT NULL,
@@ -426,7 +442,27 @@ async function startServer() {
   });
 
   app.use(compression());
-  app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+  app.use(helmet({
+    crossOriginEmbedderPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://pagead2.googlesyndication.com", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        connectSrc: ["'self'", "https://www.google-analytics.com", "https://region1.google-analytics.com"],
+        frameSrc: ["https://www.google.com", "https://googleads.g.doubleclick.net"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'self'"],
+      },
+    },
+  }));
+  app.use((_req, res, next) => {
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    next();
+  });
   const allowedOrigins = new Set([
     "https://farisvipumrahtransport.com",
     "https://www.farisvipumrahtransport.com",
@@ -440,8 +476,8 @@ async function startServer() {
   }));
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
   const submitLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false });
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+  app.use(express.json({ limit: '5mb' }));
+  app.use(express.urlencoded({ limit: '5mb', extended: true }));
 
   // Seed default admin and data asynchronously
   (async () => {
@@ -912,6 +948,39 @@ async function startServer() {
       res.json(settingsData);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch whatsapp settings" });
+    }
+  });
+
+
+  // Blogs (database-backed so every browser/device stays in sync)
+  app.get("/api/blogs", async (req, res) => {
+    try {
+      const rows: any[] = await db.all(sql`SELECT * FROM blogs ORDER BY sort_order ASC`);
+      res.json(rows.map(r => ({
+        id: r.id, titleEn: r.title_en, titleAr: r.title_ar || '', excerptEn: r.excerpt_en || '',
+        excerptAr: r.excerpt_ar || '', contentEn: r.content_en || '', contentAr: r.content_ar || '',
+        image: r.image || '', category: r.category || '', date: r.date || '', author: r.author || '',
+        order: r.sort_order || 0
+      })));
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch blogs" });
+    }
+  });
+
+  app.put("/api/admin/blogs", verifyAdmin, async (req, res) => {
+    try {
+      const blogs = req.body?.blogs;
+      if (!Array.isArray(blogs) || blogs.length > 100) {
+        return res.status(400).json({ error: "blogs array required (max 100)" });
+      }
+      await db.run(sql`DELETE FROM blogs`);
+      for (const [idx, b] of blogs.entries()) {
+        await db.run(sql`INSERT INTO blogs (id, title_en, title_ar, excerpt_en, excerpt_ar, content_en, content_ar, image, category, date, author, sort_order)
+          VALUES (${String(b.id || 'blog-' + idx)}, ${String(b.titleEn || '')}, ${String(b.titleAr || '')}, ${String(b.excerptEn || '')}, ${String(b.excerptAr || '')}, ${String(b.contentEn || '')}, ${String(b.contentAr || '')}, ${String(b.image || '')}, ${String(b.category || '')}, ${String(b.date || '')}, ${String(b.author || '')}, ${Number(b.order) || idx + 1})`);
+      }
+      res.json({ success: true, count: blogs.length });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to save blogs" });
     }
   });
 
@@ -1584,31 +1653,6 @@ async function startServer() {
     }
   });
 
-  const handleGetActivityLogs = async (req: any, res: any) => {
-    try {
-      const logs = await db.select().from(activity_logs).orderBy(desc(activity_logs.id)).limit(200);
-      res.json(logs.map((l: any) => ({
-        id: l.id,
-        userId: l.userId || l.user_id,
-        username: l.username,
-        name: l.name,
-        role: 'master_admin',
-        action: l.action,
-        module: l.module,
-        recordId: l.recordId || l.record_id,
-        description: l.description,
-        ipAddress: l.ipAddress || l.ip_address,
-        userAgent: l.userAgent || l.user_agent,
-        createdAt: l.createdAt || l.created_at
-      })));
-    } catch (e) {
-      res.status(500).json({ error: "Error fetching activity logs" });
-    }
-  };
-
-  app.get("/api/admin/activity", verifyAdmin, handleGetActivityLogs);
-  app.get("/api/admin/activity-logs", verifyAdmin, handleGetActivityLogs);
-
   // Driver/Chauffeur Bookings Dispatch - Strictly Master Admin
   app.get("/api/admin/driver/bookings", verifyAdmin, async (req, res) => {
     try {
@@ -1720,53 +1764,6 @@ async function startServer() {
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Error creating booking" });
-    }
-  });
-
-  // Booking Sync Diagnostics endpoints
-  app.get("/api/admin/booking-sync-logs", verifyAdmin, async (req, res) => {
-    try {
-      const logs = await db.select().from(booking_sync_logs).orderBy(desc(booking_sync_logs.createdAt)).limit(100).all();
-      res.json(logs);
-    } catch (error) {
-      console.error("Error fetching booking sync logs:", error);
-      res.status(500).json({ error: "Failed to fetch sync logs" });
-    }
-  });
-
-  app.post("/api/admin/booking-sync-logs/simulate", verifyAdmin, async (req, res) => {
-    try {
-      const { testType = 'success' } = req.body; // 'success', 'failed_write', 'overwrite_conflict'
-      const simBookingId = `SIM-${Math.floor(Math.random() * 900000 + 100000)}`;
-      const startTime = Date.now();
-      let status = 'SUCCESS';
-      let errorDetails = null;
-
-      if (testType === 'failed_write') {
-        status = 'FAILED_WRITE';
-        errorDetails = 'Firestore / DB connection timeout during write synchronization (Error 504: Gateway Timeout).';
-      } else if (testType === 'overwrite_conflict') {
-        status = 'OVERWRITE_CONFLICT';
-        errorDetails = 'Document version conflict detected: concurrent mutation overwritten by remote timestamp.';
-      }
-
-      const latencyMs = Date.now() - startTime + Math.floor(Math.random() * 45 + 15);
-
-      const newLog = {
-        bookingId: simBookingId,
-        action: 'REAL_TIME_SYNC_CHECK',
-        status,
-        payload: JSON.stringify({ simulated: true, testType, timestamp: new Date().toISOString() }),
-        errorDetails,
-        latencyMs,
-        createdAt: new Date().toISOString()
-      };
-
-      await db.insert(booking_sync_logs).values(newLog);
-      res.json({ success: true, log: newLog });
-    } catch (error) {
-      console.error("Error simulating sync test:", error);
-      res.status(500).json({ error: "Failed to simulate sync test" });
     }
   });
 
@@ -2033,15 +2030,6 @@ async function startServer() {
       const allVehicles = await db.select().from(vehicles).orderBy(vehicles.displayOrder);
       res.json(allVehicles);
     } catch (error) { res.status(500).json({ error: "Error fetching vehicles" }); }
-  });
-
-  app.get("/api/admin/audit_logs", verifyAdmin, async (req, res) => {
-    try {
-      const logs = await db.select().from(admin_audit_logs).orderBy(desc(admin_audit_logs.id)).limit(100);
-      res.json(logs);
-    } catch (error) {
-      res.status(500).json({ error: "Error fetching audit logs" });
-    }
   });
 
   app.post("/api/admin/vehicles", verifyAdmin, async (req, res) => {
@@ -2368,58 +2356,6 @@ async function startServer() {
     } catch (error) { res.status(500).json({ error: "Error deleting message" }); }
   });
 
-  // --- Source Code Editor Endpoints (Advanced) ---
-  app.get("/api/admin/source/:filename", verifyAdmin, async (req, res) => {
-    try {
-      const { filename } = req.params;
-      if (!filename.endsWith('.tsx') && !filename.endsWith('.ts')) {
-        return res.status(403).json({ error: "Invalid file type. Only .tsx or .ts allowed." });
-      }
-      if (filename.includes('/') || filename.includes('..')) {
-        return res.status(403).json({ error: "Path traversal not allowed." });
-      }
-      
-      const filePath = path.join(process.cwd(), 'src', 'pages', filename);
-      if (!fs.existsSync(filePath)) {
-        return res.status(404).json({ error: "File not found" });
-      }
-
-      const content = fs.readFileSync(filePath, 'utf-8');
-      res.json({ content });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Error reading source file" });
-    }
-  });
-
-  app.post("/api/admin/source/:filename", verifyAdmin, express.json({limit: '2mb'}), async (req, res) => {
-    try {
-      const { filename } = req.params;
-      const { content } = req.body;
-      
-      if (!filename.endsWith('.tsx') && !filename.endsWith('.ts')) {
-        return res.status(403).json({ error: "Invalid file type. Only .tsx or .ts allowed." });
-      }
-      if (filename.includes('/') || filename.includes('..')) {
-        return res.status(403).json({ error: "Path traversal not allowed." });
-      }
-      if (!content) {
-        return res.status(400).json({ error: "Content is required" });
-      }
-
-      const filePath = path.join(process.cwd(), 'src', 'pages', filename);
-      if (!fs.existsSync(filePath)) {
-        return res.status(404).json({ error: "File not found" });
-      }
-
-      fs.writeFileSync(filePath, content, 'utf-8');
-      res.json({ success: true });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Error saving source file" });
-    }
-  });
-
   app.put("/api/admin/whatsapp", verifyAdmin, async (req, res) => {
     try {
       await db.update(whatsapp_settings).set(req.body).where(eq(whatsapp_settings.id, 1));
@@ -2670,7 +2606,7 @@ Sitemap: https://${domain}/sitemap.xml`;
 
       // Serve the generated WebP file
       res.setHeader('Content-Type', 'image/webp');
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
       return res.sendFile(webpFilePath);
       
     } catch (error) {
@@ -2698,8 +2634,10 @@ Sitemap: https://${domain}/sitemap.xml`;
       setHeaders: (res, pathUrl) => {
         if (pathUrl.endsWith('.html')) {
           res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-        } else if (pathUrl.match(/\.(js|css|webp|png|jpg|jpeg|svg|woff2|woff|br|gz)$/)) {
+        } else if (pathUrl.match(/\.(js|css|woff2|woff|br|gz)$/)) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (pathUrl.match(/\.(webp|png|jpg|jpeg|svg)$/)) {
+          res.setHeader('Cache-Control', 'public, max-age=2592000');
         }
       }
     }));
