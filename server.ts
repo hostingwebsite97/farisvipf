@@ -4,6 +4,8 @@ import fs from "fs";
 import crypto from "crypto";
 import sharp from "sharp";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import compression from "compression";
 import { createServer as createViteServer } from "vite";
 import { db } from "./src/db/index.js";
@@ -12,7 +14,8 @@ import { eq, desc, and, sql, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-faris-key-123";
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString("hex");
+if (!process.env.JWT_SECRET) console.warn("[Security] JWT_SECRET env not set; using a random per-boot secret (sessions reset on restart). Set JWT_SECRET in hosting env.");
 
 // High-speed In-Memory Cache Store for Blazing Fast Response Times
 interface CacheEntry {
@@ -355,11 +358,12 @@ async function ensureTablesExist() {
 
 async function sendWhatsAppOrderNotification(bData: any) {
   try {
-    let notifyNumber = "+966500000000";
+    let notifyNumber = process.env.WHATSAPP_NOTIFY_NUMBER || "+966558327508";
     try {
-      const waSet = await db.select().from(whatsapp_settings).limit(1).get();
-      if (waSet && waSet.phoneNumber && waSet.phoneNumber.trim()) {
-        notifyNumber = waSet.phoneNumber.trim();
+      if (!process.env.WHATSAPP_NOTIFY_NUMBER) {
+        const waSet = await db.select().from(whatsapp_settings).limit(1).get() as any;
+        const candidate = waSet?.adminNotificationPhone || waSet?.phoneNumber;
+        if (candidate && String(candidate).trim()) notifyNumber = String(candidate).trim();
       }
     } catch (dbErr) {
       console.warn("[WhatsApp API] Notice querying whatsapp_settings:", dbErr);
@@ -379,7 +383,7 @@ async function sendWhatsAppOrderNotification(bData: any) {
       `🛣️ *Trip Type:* ${bData.tripType || 'One Way'}\n\n` +
       `_Faris VIP Umrah Transport Automated Backend Dispatch_`;
 
-    console.log(`[WhatsApp API] 🚀 Order notification dispatched to ${notifyNumber} (${cleanNumber}) for Booking ${bData.bookingId}`);
+    console.log(`[WhatsApp API] Order notification queued for Booking ${bData.bookingId}`);
 
     const token = process.env.WHATSAPP_API_TOKEN;
     const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -422,7 +426,20 @@ async function startServer() {
   });
 
   app.use(compression());
-  app.use(cors({ origin: true, credentials: true }));
+  app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+  const allowedOrigins = new Set([
+    "https://farisvipumrahtransport.com",
+    "https://www.farisvipumrahtransport.com",
+    ...(process.env.APP_URL ? [process.env.APP_URL.replace(/\/$/, "")] : []),
+    "http://localhost:3000",
+    "http://localhost:5173",
+  ]);
+  app.use(cors({
+    origin: (origin, cb) => cb(null, !origin || allowedOrigins.has(origin)),
+    credentials: true,
+  }));
+  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+  const submitLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false });
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
@@ -442,9 +459,12 @@ async function startServer() {
 
       const adminExists = await db.select().from(admins).limit(1).get();
       const nowStr = new Date().toISOString();
-      const defaultAdmins = [
-        { username: 'vip123', password: 'vip123', role: 'master_admin', name: 'Master Administrator' }
-      ];
+      const defaultAdmins = (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD)
+        ? [{ username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD, role: 'master_admin', name: 'Master Administrator' }]
+        : [];
+      if (!adminExists && defaultAdmins.length === 0) {
+        console.warn("[Security] No admin account exists and ADMIN_USERNAME/ADMIN_PASSWORD env not set; admin login disabled until they are set.");
+      }
 
       for (const da of defaultAdmins) {
         const existing = await db.select().from(admins).where(eq(admins.username, da.username)).get();
@@ -456,14 +476,10 @@ async function startServer() {
           `);
         }
       }
-      // Ensure all admin accounts have master_admin role as requested
-      try {
-        await db.run(sql`UPDATE admins SET role = 'master_admin'`);
-      } catch (e) {}
       const whatsappExists = await db.select().from(whatsapp_settings).limit(1).get();
       if (!whatsappExists) {
         await db.insert(whatsapp_settings).values({
-          phoneNumber: "+923364585863",
+          phoneNumber: "+966558327508",
           generalMessage: "Assalamu Alaikum, I would like to inquire about your services.",
           newBookingMessage: "Assalamu Alaikum, I have just submitted a new booking.",
           confirmationMessage: "Assalamu Alaikum, your booking is confirmed.",
@@ -472,18 +488,23 @@ async function startServer() {
         });
       }
 
+      // Correct previously seeded wrong WhatsApp numbers to the current dispatch number
+      try {
+        await db.run(sql`UPDATE whatsapp_settings SET phone_number = '+966558327508' WHERE replace(replace(phone_number, '+', ''), ' ', '') IN ('966576124752', '923364585863')`);
+      } catch (e) {}
+
       // Seed 9 standard fleet vehicles and 17 routes
       const existingVehicles = await db.select().from(vehicles).all();
       const vehicleMap = new Map();
 
       const initialVehicles = [
-        { name: "Toyota Camry", year: 2025, passengerCapacity: 4, luggageCapacity: 4, category: "sedan", startingPrice: 160, imageUrl: "/images/fleet/toyota-camry.jpg", features: "Comfort AC, 4 Bags, USB Charging", description: "Executive Sedan for small families & solo pilgrims" },
-        { name: "GMC XL 2025", year: 2025, passengerCapacity: 7, luggageCapacity: 8, category: "suv", startingPrice: 300, imageUrl: "/images/fleet/gmc-xl.jpg", features: "VIP Leather, 8 Bags, Chilled Water, Rear AC", description: "Flagship Luxury SUV for VIP transfers & families" },
+        { name: "Toyota Camry", year: 2025, passengerCapacity: 4, luggageCapacity: 4, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/toyota-camry.jpg", features: "Comfort AC, 4 Bags, USB Charging", description: "Executive Sedan for small families & solo pilgrims" },
+        { name: "GMC XL 2025", year: 2025, passengerCapacity: 7, luggageCapacity: 8, category: "suv", startingPrice: 200, imageUrl: "/images/fleet/gmc-xl.jpg", features: "VIP Leather, 8 Bags, Chilled Water, Rear AC", description: "Flagship Luxury SUV for VIP transfers & families" },
         { name: "H1 HYUNDAI", year: 2024, passengerCapacity: 7, luggageCapacity: 8, category: "van", startingPrice: 175, imageUrl: "/images/fleet/h1-hyundai.jpg", features: "Dual AC, 8 Bags, Spacious Legroom", description: "Spacious family van for smooth group rides" },
-        { name: "STARIA", year: 2025, passengerCapacity: 8, luggageCapacity: 8, category: "van", startingPrice: 200, imageUrl: "/images/fleet/staria.jpg", features: "VIP Captain Seats, 8 Bags, Panoramic View", description: "Futuristic luxury van with supreme comfort" },
+        { name: "STARIA", year: 2025, passengerCapacity: 8, luggageCapacity: 8, category: "van", startingPrice: 150, imageUrl: "/images/fleet/staria.jpg", features: "VIP Captain Seats, 8 Bags, Panoramic View", description: "Futuristic luxury van with supreme comfort" },
         { name: "FORD TAURUS", year: 2025, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 200, imageUrl: "/images/fleet/ford-taurus.jpg", features: "Executive Quiet Cabin, 3 Bags, Smooth Highway Ride", description: "Modern executive sedan for pilgrims" },
         { name: "TOYOTA HIACE", year: 2025, passengerCapacity: 12, luggageCapacity: 12, category: "van", startingPrice: 250, imageUrl: "/images/fleet/toyota-hiace.jpg", features: "High Roof, 12 Bags, Group AC, Large Luggage Trunk", description: "Ideal transport for medium Umrah groups & families" },
-        { name: "LEXUS ES300h 2026", year: 2026, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 250, imageUrl: "/images/fleet/lexus-es300h.jpg", features: "Hybrid VIP Luxury, Premium Audio, Ultra Silent Cabin", description: "First-class luxury sedan for VIP dignitaries" },
+        { name: "LEXUS ES300h 2026", year: 2026, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/lexus-es300h.jpg", features: "Hybrid VIP Luxury, Premium Audio, Ultra Silent Cabin", description: "First-class luxury sedan for VIP dignitaries" },
         { name: "TOYOTA COASTER 2025", year: 2025, passengerCapacity: 22, luggageCapacity: 25, category: "bus", startingPrice: 350, imageUrl: "/images/fleet/toyota-coaster.jpg", features: "22 Seats, 25 Bags, Powerful AC, PA Mic System", description: "Luxury minibus for large family groups & ziyarat" },
         { name: "BUS 2025", year: 2025, passengerCapacity: 50, luggageCapacity: 55, category: "bus", startingPrice: 400, imageUrl: "/images/fleet/bus-2025.jpg", features: "50 Reclining Seats, Underfloor Luggage, WC, Group Tour", description: "Full-size VIP coach bus for Umrah delegations" }
       ];
@@ -495,6 +516,9 @@ async function startServer() {
           vehicleMap.set(vData.name, inserted.id);
         } else {
           vehicleMap.set(existing.name, existing.id);
+          if (existing.startingPrice !== vData.startingPrice) {
+            await db.update(vehicles).set({ startingPrice: vData.startingPrice }).where(eq(vehicles.id, existing.id));
+          }
         }
       }
 
@@ -528,15 +552,15 @@ async function startServer() {
         }
       }
 
-      // Vehicle specific rates (exact 17 routes for each car)
+      // Vehicle specific rates (exact 17 routes for each car). Camry/Lexus/Staria/GMC rates per owner rate table 2026-12-30; 0 = route not offered for that vehicle.
       const rateMatrix: Record<string, number[]> = {
-        "Toyota Camry": [200, 160, 350, 350, 150, 100, 350, 380, 430, 300, 350, 200, 200, 200, 150, 200, 600],
-        "GMC XL 2025": [600, 450, 950, 950, 400, 350, 950, 1050, 1250, 900, 850, 400, 400, 400, 300, 350, 1400],
+        "Toyota Camry": [200, 200, 400, 400, 150, 150, 400, 400, 0, 400, 400, 200, 200, 150, 150, 150, 0],
+        "GMC XL 2025": [350, 300, 800, 800, 300, 250, 800, 800, 1000, 600, 900, 300, 300, 200, 200, 200, 1000],
         "H1 HYUNDAI": [300, 250, 400, 400, 250, 200, 450, 550, 650, 500, 400, 250, 250, 250, 175, 200, 750],
-        "STARIA": [350, 250, 500, 500, 270, 200, 550, 600, 700, 500, 500, 300, 300, 200, 200, 250, 800],
+        "STARIA": [250, 250, 450, 450, 200, 200, 450, 450, 650, 400, 500, 250, 250, 150, 150, 150, 600],
         "FORD TAURUS": [350, 250, 450, 450, 300, 200, 450, 500, 650, 450, 400, 250, 250, 225, 200, 230, 750],
         "TOYOTA HIACE": [400, 300, 700, 700, 300, 200, 750, 750, 850, 600, 600, 400, 400, 250, 250, 275, 1000],
-        "LEXUS ES300h 2026": [550, 400, 650, 650, 350, 250, 700, 750, 950, 700, 700, 350, 350, 300, 250, 300, 1000],
+        "LEXUS ES300h 2026": [250, 200, 500, 500, 200, 150, 500, 500, 650, 400, 500, 200, 200, 150, 150, 150, 0],
         "TOYOTA COASTER 2025": [650, 500, 1000, 1000, 550, 450, 1050, 1100, 1200, 800, 800, 450, 450, 400, 350, 400, 1400],
         "BUS 2025": [850, 650, 1250, 1250, 650, 550, 1300, 1350, 1600, 950, 950, 500, 500, 500, 400, 450, 1600]
       };
@@ -556,10 +580,10 @@ async function startServer() {
               pickup: route.pickup,
               destination: route.destination,
               price: price,
-              status: 'active'
+              status: price > 0 ? 'active' : 'inactive'
             });
-          } else if (existingRate.price !== price) {
-            await db.update(trip_rates).set({ price }).where(eq(trip_rates.id, existingRate.id));
+          } else if (existingRate.price !== price || existingRate.status !== (price > 0 ? 'active' : 'inactive')) {
+            await db.update(trip_rates).set({ price, priceMax: null, status: price > 0 ? 'active' : 'inactive' }).where(eq(trip_rates.id, existingRate.id));
           }
         }
       }
@@ -735,7 +759,7 @@ async function startServer() {
   // --- PUBLIC API ---
 
   // Auth Routes (Users)
-  app.post("/api/auth/register", async (req, res) => {
+  app.post("/api/auth/register", authLimiter, async (req, res) => {
     try {
       const { name, phone, email, password } = req.body;
       const existingUser = await db.select().from(users).where(eq(users.email, email)).get();
@@ -751,7 +775,7 @@ async function startServer() {
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", authLimiter, async (req, res) => {
     try {
       const { email, password } = req.body;
       const user = await db.select().from(users).where(eq(users.email, email)).get();
@@ -809,7 +833,7 @@ async function startServer() {
     }
   });
 
-  app.get("/api/admin/settings", async (req, res) => {
+  app.get("/api/admin/settings", verifyAdmin, async (req, res) => {
     try {
       const allSettings = await db.select().from(settings);
       const settingsObj: Record<string, string> = {};
@@ -1086,7 +1110,7 @@ async function startServer() {
     }
   });
 
-  app.post("/api/testimonials", async (req, res) => {
+  app.post("/api/testimonials", submitLimiter, async (req, res) => {
     try {
       const { customerName, location, text, rating } = req.body;
       if (!customerName || !text) {
@@ -1187,9 +1211,39 @@ async function startServer() {
     }
   });
 
-  app.post("/api/bookings", async (req, res) => {
+  app.post("/api/bookings", submitLimiter, async (req, res) => {
     try {
-      const bookingData = req.body;
+      const raw = req.body || {};
+      const str = (v: any, max = 200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+      const bookingData: any = {
+        customerName: str(raw.customerName, 120),
+        phone: str(raw.phone, 40),
+        whatsapp: str(raw.whatsapp, 40) || null,
+        email: str(raw.email, 160) || null,
+        pickup: str(raw.pickup),
+        destination: str(raw.destination),
+        vehicleId: Number.isFinite(Number(raw.vehicleId)) && Number(raw.vehicleId) > 0 ? Number(raw.vehicleId) : null,
+        passengers: Math.min(60, Math.max(1, parseInt(raw.passengers, 10) || 1)),
+        luggage: Math.min(60, Math.max(0, parseInt(raw.luggage, 10) || 0)),
+        tripType: str(raw.tripType, 40) || 'One Way',
+        date: str(raw.date, 20),
+        time: str(raw.time, 20),
+        specialRequest: str(raw.specialRequest, 1000) || null,
+        price: Math.max(0, Math.round(Number(raw.price) || 0)),
+        priceMax: raw.priceMax != null ? Math.max(0, Math.round(Number(raw.priceMax) || 0)) : null,
+        currency: 'SAR',
+      };
+      if (!bookingData.customerName || !bookingData.phone || !bookingData.pickup || !bookingData.destination || !bookingData.date || !bookingData.time) {
+        return res.status(400).json({ error: "Missing required booking fields" });
+      }
+      // Only trust userId from a verified user token, never from the request body
+      try {
+        const authHeader = req.headers.authorization;
+        if (authHeader) {
+          const decoded = jwt.verify(authHeader.split(' ')[1], JWT_SECRET) as any;
+          if (decoded?.id && decoded?.type !== 'admin') bookingData.userId = Number(decoded.id);
+        }
+      } catch (e) { /* guest booking */ }
       const bookingId = `FUV-${new Date().getFullYear()}-${Math.floor(Math.random() * 100000).toString().padStart(5, '0')}`;
       
       // Get vehicle snapshot
@@ -1220,7 +1274,7 @@ async function startServer() {
         console.error("Error writing booking sync log:", logErr);
       }
 
-      // Trigger automatic WhatsApp order notification to +923364585863
+      // Trigger automatic WhatsApp order notification
       sendWhatsAppOrderNotification(newBooking).catch(err => console.error("WhatsApp notification async error:", err));
       
       // Link and synchronize customer directory stats
@@ -1280,7 +1334,15 @@ async function startServer() {
   app.get("/api/bookings", async (req, res) => {
     try {
       const userId = req.query.userId;
-      if (userId) {
+      let authorized = false;
+      try {
+        const authHeader = req.headers.authorization;
+        if (authHeader) {
+          const decoded = jwt.verify(authHeader.split(' ')[1], JWT_SECRET) as any;
+          authorized = !!decoded?.id && (decoded.type === 'admin' || Number(decoded.id) === Number(userId));
+        }
+      } catch (e) { authorized = false; }
+      if (userId && authorized) {
         const userBookings = await db.select().from(bookings).where(eq(bookings.userId, Number(userId))).orderBy(desc(bookings.createdAt));
         res.json(userBookings);
       } else {
@@ -1370,7 +1432,7 @@ async function startServer() {
     }
   });
 
-  app.post("/api/contact", async (req, res) => {
+  app.post("/api/contact", submitLimiter, async (req, res) => {
     try {
       await db.insert(contact_messages).values({
         ...req.body,
@@ -1398,7 +1460,7 @@ async function startServer() {
     }
   }
 
-  app.post("/api/admin/login", async (req, res) => {
+  app.post("/api/admin/login", authLimiter, async (req, res) => {
     try {
       const { username, password } = req.body;
       const admin = await db.select().from(admins).where(eq(admins.username, username)).get();
@@ -1413,8 +1475,9 @@ async function startServer() {
       const valid = await bcrypt.compare(password, admin.passwordHash);
       if (!valid) return res.status(401).json({ error: "Invalid credentials" });
 
-      const token = jwt.sign({ 
-        id: admin.id, 
+      const token = jwt.sign({
+        type: 'admin',
+        id: admin.id,
         username: admin.username, 
         name: admin.name || 'Master Administrator', 
         role: 'master_admin' 
@@ -1448,9 +1511,8 @@ async function startServer() {
     const token = authHeader.split(' ')[1];
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
-      if (!decoded || !decoded.id) throw new Error();
-      // Ensure all authenticated administrative tokens possess full Master Admin privileges
-      (req as any).user = { ...decoded, role: 'master_admin' };
+      if (!decoded || !decoded.id || decoded.type !== 'admin' || decoded.role !== 'master_admin') throw new Error();
+      (req as any).user = { ...decoded };
       next();
     } catch (err) {
       res.status(401).json({ error: "Unauthorized" });
@@ -1677,7 +1739,7 @@ async function startServer() {
 
       const inserted = await db.insert(bookings).values(newBooking).returning().get();
 
-      // Trigger automatic WhatsApp order notification to +923364585863
+      // Trigger automatic WhatsApp order notification
       sendWhatsAppOrderNotification(inserted).catch(err => console.error("WhatsApp notification async error:", err));
 
       res.json({ success: true, booking: inserted });
@@ -2691,34 +2753,10 @@ Sitemap: https://${domain}/sitemap.xml`;
 
   app.disable("x-powered-by");
 
-  // Listen on port 3000 (Required by AI Studio dev preview reverse proxy)
-  const primaryPort = 3000;
-  const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : null;
-
-  const primaryServer = app.listen(primaryPort, "0.0.0.0", () => {
-    console.log(`Primary server listening on http://0.0.0.0:${primaryPort}`);
+  const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  app.listen(isNaN(port) ? 3000 : port, "0.0.0.0", () => {
+    console.log(`Server listening on http://0.0.0.0:${isNaN(port) ? 3000 : port}`);
   });
-  primaryServer.on("error", (err: any) => {
-    if (err.code !== "EADDRINUSE") {
-      console.error(`Error on port ${primaryPort}:`, err);
-    }
-  });
-
-  // Also listen on process.env.PORT if different (Required by Cloud Run / Custom Domains / Deployed Containers)
-  if (envPort && envPort !== primaryPort && !isNaN(envPort)) {
-    try {
-      const secondaryServer = app.listen(envPort, "0.0.0.0", () => {
-        console.log(`Cloud Run / Custom Domain listener running on http://0.0.0.0:${envPort}`);
-      });
-      secondaryServer.on("error", (err: any) => {
-        if (err.code !== "EADDRINUSE") {
-          console.error(`Error on port ${envPort}:`, err);
-        }
-      });
-    } catch (err) {
-      console.warn(`Could not bind additional port ${envPort}:`, err);
-    }
-  }
 }
 
 process.on("unhandledRejection", (reason) => {
