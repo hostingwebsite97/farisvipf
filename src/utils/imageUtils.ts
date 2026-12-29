@@ -1,13 +1,13 @@
 export const VEHICLE_IMAGE_MAP: Record<string, string> = {
-  'gmc-xl': '/images/fleet/gmc-xl.jpg',
-  'camry': '/images/fleet/toyota-camry.jpg',
-  'h1-hyundai': '/images/fleet/h1-hyundai.jpg',
-  'staria': '/images/fleet/staria.jpg',
-  'ford-taurus': '/images/fleet/ford-taurus.jpg',
-  'toyota-hiace': '/images/fleet/toyota-hiace.jpg',
-  'lexus-es300h': '/images/fleet/lexus-es300h.jpg',
-  'toyota-coaster': '/images/fleet/toyota-coaster.jpg',
-  'bus-2025': '/images/fleet/bus-2025.jpg',
+  'gmc-xl': '/images/fleet/gmc-xl.jpg?v=black2',
+  'camry': '/images/fleet/toyota-camry.jpg?v=black2',
+  'h1-hyundai': '/images/fleet/h1-hyundai.jpg?v=black2',
+  'staria': '/images/fleet/staria.jpg?v=black2',
+  'ford-taurus': '/images/fleet/ford-taurus.jpg?v=black2',
+  'toyota-hiace': '/images/fleet/toyota-hiace.jpg?v=black2',
+  'lexus-es300h': '/images/fleet/lexus-es300h.jpg?v=black2',
+  'toyota-coaster': '/images/fleet/toyota-coaster.jpg?v=black2',
+  'bus-2025': '/images/fleet/bus-2025.jpg?v=black2',
 };
 
 export const getVehicleImageByName = (name: string = '', fallbackUrl?: string): string => {
@@ -23,39 +23,39 @@ export const getVehicleImageByName = (name: string = '', fallbackUrl?: string): 
   // 2. Fall back to default fleet assets based on name matching
   const n = (name || '').toLowerCase();
   if (n.includes('gmc') || n.includes('yukon') || n.includes('suv')) {
-    return '/images/fleet/gmc-xl.jpg';
+    return '/images/fleet/gmc-xl.jpg?v=black2';
   }
   if (n.includes('camry') || n.includes('toyota sedan')) {
-    return '/images/fleet/toyota-camry.jpg';
+    return '/images/fleet/toyota-camry.jpg?v=black2';
   }
   if (n.includes('staria')) {
-    return '/images/fleet/staria.jpg';
+    return '/images/fleet/staria.jpg?v=black2';
   }
   if (n.includes('h1') || n.includes('starex') || n.includes('h-1')) {
-    return '/images/fleet/h1-hyundai.jpg';
+    return '/images/fleet/h1-hyundai.jpg?v=black2';
   }
   if (n.includes('taurus') || n.includes('ford')) {
-    return '/images/fleet/ford-taurus.jpg';
+    return '/images/fleet/ford-taurus.jpg?v=black2';
   }
   if (n.includes('hiace') || n.includes('haice')) {
-    return '/images/fleet/toyota-hiace.jpg';
+    return '/images/fleet/toyota-hiace.jpg?v=black2';
   }
   if (n.includes('lexus') || n.includes('es300')) {
-    return '/images/fleet/lexus-es300h.jpg';
+    return '/images/fleet/lexus-es300h.jpg?v=black2';
   }
   if (n.includes('coaster') || n.includes('coster')) {
-    return '/images/fleet/toyota-coaster.jpg';
+    return '/images/fleet/toyota-coaster.jpg?v=black2';
   }
   if (n.includes('bus') || n.includes('coach')) {
-    return '/images/fleet/bus-2025.jpg';
+    return '/images/fleet/bus-2025.jpg?v=black2';
   }
   if (n.includes('van')) {
-    return '/images/fleet/staria.jpg';
+    return '/images/fleet/staria.jpg?v=black2';
   }
   if (n.includes('sedan')) {
-    return '/images/fleet/toyota-camry.jpg';
+    return '/images/fleet/toyota-camry.jpg?v=black2';
   }
-  return '/images/fleet/gmc-xl.jpg';
+  return '/images/fleet/gmc-xl.jpg?v=black2';
 };
 
 export function getResponsiveImageProps(url: string | undefined | null, defaultSizes: string = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw") {

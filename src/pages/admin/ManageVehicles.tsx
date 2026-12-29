@@ -18,7 +18,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 7,
     luggageCapacity: 8,
     startingPrice: 300,
-    imageUrl: '/images/fleet/gmc-xl.jpg',
+    imageUrl: '/images/fleet/gmc-xl.jpg?v=black2',
     features: 'VIP Leather Seats, 8 Large Bags, Chilled Zamzam Water, Dual Rear AC, High Speed WiFi',
     description: 'Flagship luxury SUV for VIP transfers, VIP delegations, and Umrah families.',
     displayOrder: 1
@@ -30,7 +30,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 4,
     luggageCapacity: 4,
     startingPrice: 160,
-    imageUrl: '/images/fleet/toyota-camry.jpg',
+    imageUrl: '/images/fleet/toyota-camry.jpg?v=black2',
     features: 'Comfort AC, 4 Medium Bags, USB Fast Charging, Smooth Quiet Highway Drive',
     description: 'Executive sedan perfect for solo pilgrims, couples, and small families.',
     displayOrder: 2
@@ -42,7 +42,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 8,
     luggageCapacity: 8,
     startingPrice: 200,
-    imageUrl: '/images/fleet/staria.jpg',
+    imageUrl: '/images/fleet/staria.jpg?v=black2',
     features: 'VIP Captain Reclining Chairs, 8 Bags, Panoramic Windows, Dual AC, WiFi',
     description: 'Futuristic luxury van offering first-class lounge comfort for Umrah groups.',
     displayOrder: 3
@@ -54,7 +54,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 12,
     luggageCapacity: 12,
     startingPrice: 250,
-    imageUrl: '/images/fleet/toyota-hiace.jpg',
+    imageUrl: '/images/fleet/toyota-hiace.jpg?v=black2',
     features: 'High Roof Stand-Up Space, 12 Bags Trunk, Powerful Group AC, Microphone System',
     description: 'The preferred choice for medium-sized Umrah groups and large family transfers.',
     displayOrder: 4
@@ -66,7 +66,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 4,
     luggageCapacity: 3,
     startingPrice: 200,
-    imageUrl: '/images/fleet/ford-taurus.jpg',
+    imageUrl: '/images/fleet/ford-taurus.jpg?v=black2',
     features: 'Ultra Silent Cabin, 3 Bags, Luxury Interior, Smooth Highway Suspension',
     description: 'Modern executive sedan tailored for comfort on the Jeddah-Makkah highway.',
     displayOrder: 5
@@ -78,7 +78,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 4,
     luggageCapacity: 3,
     startingPrice: 250,
-    imageUrl: '/images/fleet/lexus-es300h.jpg',
+    imageUrl: '/images/fleet/lexus-es300h.jpg?v=black2',
     features: 'Hybrid VIP Luxury, Premium Mark Levinson Audio, Ultra Quiet, Leather Interior',
     description: 'First-class luxury sedan for VIP dignitaries and discerning pilgrims.',
     displayOrder: 6
@@ -90,7 +90,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 22,
     luggageCapacity: 25,
     startingPrice: 350,
-    imageUrl: '/images/fleet/toyota-coaster.jpg',
+    imageUrl: '/images/fleet/toyota-coaster.jpg?v=black2',
     features: '22 Reclining Seats, 25 Bags Cargo, Powerful Roof AC, PA Mic System for Guide',
     description: 'Luxury minibus ideal for group Ziyarat tours and large Umrah family groups.',
     displayOrder: 7
@@ -102,7 +102,7 @@ const FLEET_PRESETS = [
     passengerCapacity: 50,
     luggageCapacity: 55,
     startingPrice: 400,
-    imageUrl: '/images/fleet/bus-2025.jpg',
+    imageUrl: '/images/fleet/bus-2025.jpg?v=black2',
     features: '50 Reclining Velvet Seats, Underfloor Luggage Compartments, Onboard WC, Tour PA',
     description: 'Full-size 50-passenger luxury tour coach for Umrah delegations and agencies.',
     displayOrder: 8
@@ -810,7 +810,7 @@ export default function ManageVehicles() {
                     alt={v.name} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                     onError={(e: any) => {
-                      e.target.src = '/images/fleet/gmc-xl.jpg';
+                      e.target.src = '/images/fleet/gmc-xl.jpg?v=black2';
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
@@ -957,7 +957,7 @@ export default function ManageVehicles() {
                           src={getVehicleImageByName(v.name, v.imageUrl)} 
                           alt={v.name} 
                           className="w-14 h-10 object-cover rounded-lg border border-slate-200 shrink-0" 
-                          onError={(e: any) => { e.target.src = '/images/fleet/gmc-xl.jpg'; }}
+                          onError={(e: any) => { e.target.src = '/images/fleet/gmc-xl.jpg?v=black2'; }}
                         />
                         <div>
                           <span className="font-extrabold text-slate-900 block text-sm">{v.name}</span>
@@ -1377,7 +1377,7 @@ export default function ManageVehicles() {
                         src={getVehicleImageByName(current.name, current.imageUrl)} 
                         alt="Preview" 
                         className="w-full h-full object-cover" 
-                        onError={(e: any) => { e.target.src = '/images/fleet/gmc-xl.jpg'; }}
+                        onError={(e: any) => { e.target.src = '/images/fleet/gmc-xl.jpg?v=black2'; }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                       

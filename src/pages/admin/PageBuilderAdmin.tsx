@@ -32,7 +32,7 @@ interface SectionConfig {
 
 const DEFAULT_LAYOUT: SectionConfig[] = [
   { id: 'hero', type: 'hero', enabled: true, titleEn: 'Hero Slider & Instant Booking Widget', titleAr: 'سلايدر الرئيسية ونموذج الحجز الفوري' },
-  { id: 'fleet_specs', type: 'fleet_specs', enabled: true, titleEn: 'Executive Fleet Specifications & Comfort', titleAr: 'مواصفات الأسطول الفاخر وراحة الضيوف', image: '/images/fleet/gmc-xl.jpg' },
+  { id: 'fleet_specs', type: 'fleet_specs', enabled: true, titleEn: 'Executive Fleet Specifications & Comfort', titleAr: 'مواصفات الأسطول الفاخر وراحة الضيوف', image: '/images/fleet/gmc-xl.jpg?v=black2' },
   { id: 'quick_routes', type: 'quick_routes', enabled: true, titleEn: 'Quick Route Navigation Pills', titleAr: 'أزرار المسارات السريعة للتنقل' },
   { id: 'routes', type: 'routes', enabled: true, titleEn: 'Transparent Intercity Rates & Routes', titleAr: 'المسارات والأسعار الشفافة بين المدن', image: 'https://images.unsplash.com/photo-1502877338593-d286ae718eff?auto=format&fit=crop&w=1000&q=80' },
   { id: 'vehicles', type: 'vehicles', enabled: true, titleEn: 'Featured VIP Fleet Grid', titleAr: 'شبكة أسطول السيارات الفاخرة' },

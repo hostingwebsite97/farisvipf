@@ -515,7 +515,7 @@ export default function Home() {
               <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-200/90 bg-white p-1.5 sm:p-2">
                 {(() => {
                   const cfgImg = parsedConfig && parsedConfig.find((s: any) => s.id === "fleet_specs")?.image;
-                  const validGmcImg = (cfgImg && !cfgImg.includes('1618843479313') && !cfgImg.includes('photo-1533473359331')) ? cfgImg : '/images/fleet/gmc-xl.jpg';
+                  const validGmcImg = (cfgImg && !cfgImg.includes('1618843479313') && !cfgImg.includes('photo-1533473359331')) ? cfgImg : '/images/fleet/gmc-xl.jpg?v=black2';
                   return (
                     <ResponsiveImage width="1000" height="800" src={validGmcImg} 
                       alt="GMC Yukon XL 2025 VIP Luxury SUV" 

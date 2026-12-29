@@ -534,15 +534,15 @@ async function startServer() {
       const vehicleMap = new Map();
 
       const initialVehicles = [
-        { name: "Toyota Camry", year: 2025, passengerCapacity: 4, luggageCapacity: 4, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/toyota-camry.jpg", features: "Comfort AC, 4 Bags, USB Charging", description: "Executive Sedan for small families & solo pilgrims" },
-        { name: "GMC XL 2025", year: 2025, passengerCapacity: 7, luggageCapacity: 8, category: "suv", startingPrice: 200, imageUrl: "/images/fleet/gmc-xl.jpg", features: "VIP Leather, 8 Bags, Chilled Water, Rear AC", description: "Flagship Luxury SUV for VIP transfers & families" },
-        { name: "H1 HYUNDAI", year: 2024, passengerCapacity: 7, luggageCapacity: 8, category: "van", startingPrice: 175, imageUrl: "/images/fleet/h1-hyundai.jpg", features: "Dual AC, 8 Bags, Spacious Legroom", description: "Spacious family van for smooth group rides" },
-        { name: "STARIA", year: 2025, passengerCapacity: 8, luggageCapacity: 8, category: "van", startingPrice: 150, imageUrl: "/images/fleet/staria.jpg", features: "VIP Captain Seats, 8 Bags, Panoramic View", description: "Futuristic luxury van with supreme comfort" },
-        { name: "FORD TAURUS", year: 2025, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 200, imageUrl: "/images/fleet/ford-taurus.jpg", features: "Executive Quiet Cabin, 3 Bags, Smooth Highway Ride", description: "Modern executive sedan for pilgrims" },
-        { name: "TOYOTA HIACE", year: 2025, passengerCapacity: 12, luggageCapacity: 12, category: "van", startingPrice: 250, imageUrl: "/images/fleet/toyota-hiace.jpg", features: "High Roof, 12 Bags, Group AC, Large Luggage Trunk", description: "Ideal transport for medium Umrah groups & families" },
-        { name: "LEXUS ES300h 2026", year: 2026, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/lexus-es300h.jpg", features: "Hybrid VIP Luxury, Premium Audio, Ultra Silent Cabin", description: "First-class luxury sedan for VIP dignitaries" },
-        { name: "TOYOTA COASTER 2025", year: 2025, passengerCapacity: 22, luggageCapacity: 25, category: "bus", startingPrice: 350, imageUrl: "/images/fleet/toyota-coaster.jpg", features: "22 Seats, 25 Bags, Powerful AC, PA Mic System", description: "Luxury minibus for large family groups & ziyarat" },
-        { name: "BUS 2025", year: 2025, passengerCapacity: 50, luggageCapacity: 55, category: "bus", startingPrice: 400, imageUrl: "/images/fleet/bus-2025.jpg", features: "50 Reclining Seats, Underfloor Luggage, WC, Group Tour", description: "Full-size VIP coach bus for Umrah delegations" }
+        { name: "Toyota Camry", year: 2025, passengerCapacity: 4, luggageCapacity: 4, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/toyota-camry.jpg?v=black2", features: "Comfort AC, 4 Bags, USB Charging", description: "Executive Sedan for small families & solo pilgrims" },
+        { name: "GMC XL 2025", year: 2025, passengerCapacity: 7, luggageCapacity: 8, category: "suv", startingPrice: 200, imageUrl: "/images/fleet/gmc-xl.jpg?v=black2", features: "VIP Leather, 8 Bags, Chilled Water, Rear AC", description: "Flagship Luxury SUV for VIP transfers & families" },
+        { name: "H1 HYUNDAI", year: 2024, passengerCapacity: 7, luggageCapacity: 8, category: "van", startingPrice: 175, imageUrl: "/images/fleet/h1-hyundai.jpg?v=black2", features: "Dual AC, 8 Bags, Spacious Legroom", description: "Spacious family van for smooth group rides" },
+        { name: "STARIA", year: 2025, passengerCapacity: 8, luggageCapacity: 8, category: "van", startingPrice: 150, imageUrl: "/images/fleet/staria.jpg?v=black2", features: "VIP Captain Seats, 8 Bags, Panoramic View", description: "Futuristic luxury van with supreme comfort" },
+        { name: "FORD TAURUS", year: 2025, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 200, imageUrl: "/images/fleet/ford-taurus.jpg?v=black2", features: "Executive Quiet Cabin, 3 Bags, Smooth Highway Ride", description: "Modern executive sedan for pilgrims" },
+        { name: "TOYOTA HIACE", year: 2025, passengerCapacity: 12, luggageCapacity: 12, category: "van", startingPrice: 250, imageUrl: "/images/fleet/toyota-hiace.jpg?v=black2", features: "High Roof, 12 Bags, Group AC, Large Luggage Trunk", description: "Ideal transport for medium Umrah groups & families" },
+        { name: "LEXUS ES300h 2026", year: 2026, passengerCapacity: 4, luggageCapacity: 3, category: "sedan", startingPrice: 150, imageUrl: "/images/fleet/lexus-es300h.jpg?v=black2", features: "Hybrid VIP Luxury, Premium Audio, Ultra Silent Cabin", description: "First-class luxury sedan for VIP dignitaries" },
+        { name: "TOYOTA COASTER 2025", year: 2025, passengerCapacity: 22, luggageCapacity: 25, category: "bus", startingPrice: 350, imageUrl: "/images/fleet/toyota-coaster.jpg?v=black2", features: "22 Seats, 25 Bags, Powerful AC, PA Mic System", description: "Luxury minibus for large family groups & ziyarat" },
+        { name: "BUS 2025", year: 2025, passengerCapacity: 50, luggageCapacity: 55, category: "bus", startingPrice: 400, imageUrl: "/images/fleet/bus-2025.jpg?v=black2", features: "50 Reclining Seats, Underfloor Luggage, WC, Group Tour", description: "Full-size VIP coach bus for Umrah delegations" }
       ];
 
       for (const vData of initialVehicles) {
@@ -552,8 +552,8 @@ async function startServer() {
           vehicleMap.set(vData.name, inserted.id);
         } else {
           vehicleMap.set(existing.name, existing.id);
-          if (existing.startingPrice !== vData.startingPrice) {
-            await db.update(vehicles).set({ startingPrice: vData.startingPrice }).where(eq(vehicles.id, existing.id));
+          if (existing.startingPrice !== vData.startingPrice || existing.imageUrl !== vData.imageUrl) {
+            await db.update(vehicles).set({ startingPrice: vData.startingPrice, imageUrl: vData.imageUrl }).where(eq(vehicles.id, existing.id));
           }
         }
       }
