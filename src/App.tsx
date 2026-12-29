@@ -20,6 +20,7 @@ const BookingStatusModal = React.lazy(() => import('./components/BookingStatusMo
 import ScrollToTop from './components/ScrollToTop';
 import TopProgressBar from './components/TopProgressBar';
 import OfflineBanner from './components/OfflineBanner';
+import UpdatePopup from './components/UpdatePopup';
 
 
 // Lazy load Pages for better performance (Fix LCP and FCP)
@@ -57,6 +58,7 @@ export default function App() {
         <ScrollToTop />
         <TopProgressBar />
         <OfflineBanner />
+        <UpdatePopup />
         <Header />
         <main className="flex-grow pt-16 md:pt-20 lg:pt-28">
           <Suspense fallback={<LoadingFallback />}>

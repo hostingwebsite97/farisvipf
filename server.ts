@@ -432,6 +432,15 @@ async function startServer() {
   app.set('trust proxy', 1);
 
   // Health check endpoints FIRST (Instant 200 OK for Cloud Run and Load Balancers)
+  app.get("/api/version", (req, res) => {
+    let version = "0.0.0";
+    try {
+      version = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf-8")).version || version;
+    } catch {}
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ version });
+  });
+
   app.get(["/api/health", "/healthz", "/health", "/_ah/health"], (req, res) => {
     res.status(200).json({ 
       status: "ok", 
