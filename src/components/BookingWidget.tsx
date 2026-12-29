@@ -310,18 +310,23 @@ export default function BookingWidget({ preselectedVehicleId, onVehicleChange }:
     const selectedVeh = vehicles.find(v => v.id === Number(vehicleId));
     const vBase = selectedVeh?.startingPrice || 300;
 
-    // If Full Day Tour, calculate standard charter
+    // Full Day: use the exact rate from the owner rate table (database)
     if (tripType === 'Full Day') {
-      const basePrice = Math.round(vBase * 2.0);
-      const minRange = Math.max(100, Math.floor((basePrice * 0.9) / 10) * 10);
-      const maxRange = Math.max(minRange + 40, Math.ceil((basePrice * 1.15) / 10) * 10);
-      return {
-        isMatched: true,
-        base: basePrice,
-        min: minRange,
-        max: maxRange,
-        rangeFormatted: `${minRange} – ${maxRange} SAR`
-      };
+      const fullDayRoute = routes.find(r => r.pickup.toLowerCase().includes('full day'));
+      const fdRates = (fullDayRoute?.rates || []).filter(rate => rate.price > 0);
+      if (vehicleId) {
+        const rateObj = fdRates.find(rate => rate.vehicleId === Number(vehicleId));
+        if (rateObj) {
+          return { isMatched: true, base: rateObj.price, min: rateObj.price, max: rateObj.price, rangeFormatted: `${rateObj.price} SAR` };
+        }
+        return { isMatched: false, base: 0, min: 0, max: 0, rangeFormatted: 'Not available for this vehicle' };
+      }
+      if (fdRates.length) {
+        const prices = fdRates.map(rate => rate.price);
+        const minRange = Math.min(...prices);
+        const maxRange = Math.max(...prices);
+        return { isMatched: true, base: minRange, min: minRange, max: maxRange, rangeFormatted: `${minRange} – ${maxRange} SAR` };
+      }
     }
 
     // Try to find matched route in backend database routes/rates
@@ -372,15 +377,14 @@ export default function BookingWidget({ preselectedVehicleId, onVehicleChange }:
         };
       }
 
-      // Route exists in backend, but no vehicle selected yet
+      // Route exists in backend, but no vehicle selected yet: exact range from rate table
       if (!vehicleId) {
-        return {
-          isMatched: true,
-          base: 200,
-          min: 200,
-          max: 350,
-          rangeFormatted: '200 – 350 SAR'
-        };
+        const prices = (matchedRoute.rates || []).filter(rate => rate.price > 0).map(rate => rate.price);
+        if (prices.length) {
+          const minRange = Math.min(...prices) * (tripType === 'Round Trip' ? 2 : 1);
+          const maxRange = Math.max(...prices) * (tripType === 'Round Trip' ? 2 : 1);
+          return { isMatched: true, base: minRange, min: minRange, max: maxRange, rangeFormatted: minRange === maxRange ? `${minRange} SAR` : `${minRange} – ${maxRange} SAR` };
+        }
       }
     }
 
@@ -389,10 +393,10 @@ export default function BookingWidget({ preselectedVehicleId, onVehicleChange }:
       if (!vehicleId) {
         return {
           isMatched: true,
-          base: 200,
-          min: 200,
-          max: 350,
-          rangeFormatted: '200 – 350 SAR'
+          base: 150,
+          min: 150,
+          max: 1000,
+          rangeFormatted: '150 – 1000 SAR'
         };
       }
       let estBase = selectedVeh ? (selectedVeh.startingPrice || 300) : 250;
