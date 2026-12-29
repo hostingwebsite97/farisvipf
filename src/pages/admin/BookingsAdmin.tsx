@@ -163,7 +163,7 @@ export default function BookingsAdmin() {
 
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
-      setSelectedIds(filteredBookings.map(b => b.id));
+      setSelectedIds(bookings.map(b => b.id));
     } else {
       setSelectedIds([]);
     }
@@ -188,14 +188,14 @@ export default function BookingsAdmin() {
         body: JSON.stringify({ ids: selectedIds, status })
       });
       if (res.ok) {
-        showToast(isAr ? 'تم تحديث حالة الحجوزات' : 'Bookings status updated');
-        fetchBookings();
+        triggerToast(isAr ? 'تم تحديث حالة الحجوزات' : 'Bookings status updated');
+        fetchBookingsAndVehicles(true);
         setSelectedIds([]);
       } else {
-        showToast(isAr ? 'فشل التحديث' : 'Update failed', 'error');
+        triggerToast(isAr ? 'فشل التحديث' : 'Update failed');
       }
     } catch (e) {
-      showToast(isAr ? 'فشل التحديث' : 'Update failed', 'error');
+      triggerToast(isAr ? 'فشل التحديث' : 'Update failed');
     }
   };
   const confirmBulkDelete = async () => {
@@ -218,15 +218,15 @@ export default function BookingsAdmin() {
       }
       
       if (res.ok) {
-        showToast(isAr ? 'تم حذف الحجوزات المحددة' : 'Selected bookings deleted');
-        fetchBookings();
+        triggerToast(isAr ? 'تم حذف الحجوزات المحددة' : 'Selected bookings deleted');
+        fetchBookingsAndVehicles(true);
         setSelectedIds([]);
         setShowBulkDeleteModal(false);
       } else {
-        showToast(isAr ? 'فشل الحذف' : 'Bulk delete failed', 'error');
+        triggerToast(isAr ? 'فشل الحذف' : 'Bulk delete failed');
       }
     } catch (e) {
-      showToast(isAr ? 'فشل الحذف' : 'Bulk delete failed', 'error');
+      triggerToast(isAr ? 'فشل الحذف' : 'Bulk delete failed');
     } finally {
       setIsBulkDeleting(false);
     }

@@ -160,7 +160,7 @@ const CODE_SNIPPETS = [
       <p class="text-sm text-emerald-800">Our VIP transport coordinators are online on WhatsApp 24 hours a day.</p>
     </div>
   </div>
-  <a href="https://wa.me/966576124752?text=Assalamu%20Alaikum,%20I%20need%20VIP%20transport%20assistance" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all shadow-md">
+  <a href="https://wa.me/966558327508?text=Assalamu%20Alaikum,%20I%20need%20VIP%20transport%20assistance" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all shadow-md">
     Chat on WhatsApp
   </a>
 </div>`
