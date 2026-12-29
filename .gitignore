@@ -6,3 +6,17 @@ coverage/
 *.log
 .env*
 !.env.example
+*.db
+*.db-journal
+.image-cache/
+
+
+
+
+
+
+
+
+
+
+
