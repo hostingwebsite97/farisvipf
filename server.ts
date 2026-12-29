@@ -588,33 +588,7 @@ async function startServer() {
         }
       }
 
-      // Ensure demonstration / seed booking exists for testing status checker
       try {
-        const existingBookings = await db.select().from(bookings).limit(1).all();
-        if (!existingBookings || existingBookings.length === 0) {
-          await db.insert(bookings).values({
-            bookingId: 'FUV-2026-88901',
-            customerName: 'Sheikh Tariq Al-Mansoor',
-            phone: '+966 50 123 4567',
-            whatsapp: '+966 50 123 4567',
-            email: 'guest@farisvip.com',
-            pickup: 'Jeddah Airport (JED) Terminal 1',
-            destination: 'Makkah Clock Royal Tower (Fairmont)',
-            vehicleNameSnapshot: 'GMC Yukon XL 2025 (VIP)',
-            passengers: 4,
-            luggage: 5,
-            tripType: 'One Way',
-            date: '2026-09-05',
-            time: '14:30',
-            price: 600,
-            priceMax: 650,
-            currency: 'SAR',
-            status: 'Confirmed',
-            specialRequest: 'Child safety seat requested; Zamzam water on arrival.',
-            createdAt: new Date().toISOString()
-          });
-        }
-
         // Seed initial 5-star testimonials (15 reviews)
         const initialReviews = [
           {
