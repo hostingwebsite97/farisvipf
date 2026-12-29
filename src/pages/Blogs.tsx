@@ -13,7 +13,7 @@ export default function Blogs() {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem('faris_blogs');
+    const saved = localStorage.getItem('faris_blogs_v2');
     if (saved) {
       try {
         setBlogs(JSON.parse(saved));
@@ -22,7 +22,7 @@ export default function Blogs() {
       }
     } else {
       setBlogs(INITIAL_BLOGS);
-      localStorage.setItem('faris_blogs', JSON.stringify(INITIAL_BLOGS));
+      localStorage.setItem('faris_blogs_v2', JSON.stringify(INITIAL_BLOGS));
     }
   }, []);
 
