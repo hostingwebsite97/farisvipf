@@ -120,14 +120,14 @@ export default function Header() {
               </button>
 
               <a 
-                href="https://wa.me/966576124752"
+                href="https://wa.me/966558327508"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-white hover:text-amber-300 transition-colors"
                 aria-label="Contact WhatsApp Support"
               >
                 <MessageSquare size={12} className="text-[#25D366]" />
-                <span className="font-bold tracking-wider" dir="ltr">+966 57 612 4752</span>
+                <span className="font-bold tracking-wider" dir="ltr">+966 55 832 7508</span>
               </a>
               <span className="text-emerald-400/40">|</span>
               <span className="text-emerald-200 font-medium">{isAr ? 'مكة المكرمة • المدينة المنورة • جدة' : 'Makkah • Madinah • Jeddah'}</span>

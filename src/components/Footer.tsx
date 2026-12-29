@@ -71,7 +71,7 @@ export default function Footer() {
                 {settings ? (
                   <button onClick={() => openWhatsApp('general')} className="hover:text-[var(--color-saudi-green)] transition-colors font-bold" dir="ltr" aria-label="Call on WhatsApp">{settings.phoneNumber}</button>
                 ) : (
-                  <a href="tel:+966576124752" className="hover:text-[var(--color-saudi-green)] transition-colors font-bold" dir="ltr" aria-label="Call +966 57 612 4752">+966 57 612 4752</a>
+                  <a href="tel:+966558327508" className="hover:text-[var(--color-saudi-green)] transition-colors font-bold" dir="ltr" aria-label="Call +966 55 832 7508">+966 55 832 7508</a>
                 )}
               </li>
               <li className="flex items-center gap-3">

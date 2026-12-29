@@ -519,7 +519,7 @@ export default function BookingWidget({ preselectedVehicleId, onVehicleChange }:
 
   // Success Screen
   if (success) {
-    const phoneNumber = settings?.phoneNumber?.replace(/[^0-9]/g, '') || '966576124752';
+    const phoneNumber = settings?.phoneNumber?.replace(/[^0-9]/g, '') || '966558327508';
     const vehicleName = selectedVehicleObj?.name || 'VIP Executive Chauffeur';
     const baseMsg = settings?.newBookingMessage || `Assalamu Alaikum! I would like to confirm my VIP Umrah transport booking with ${companyName}.`;
     

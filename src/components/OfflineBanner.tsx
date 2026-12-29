@@ -58,14 +58,14 @@ export default function OfflineBanner() {
         </div>
         <div className="flex items-center gap-3">
           <a 
-            href="https://wa.me/966576124752?text=Assalamu%20Alaikum,%20I%20need%20VIP%20Umrah%20transport%20assistance%20(Offline%20Mode)."
+            href="https://wa.me/966558327508?text=Assalamu%20Alaikum,%20I%20need%20VIP%20Umrah%20transport%20assistance%20(Offline%20Mode)."
             className="flex items-center gap-1 bg-emerald-800 hover:bg-emerald-900 text-white px-2.5 py-1 rounded-md text-xs font-bold transition-colors"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{isAr ? 'واتساب 24/7' : 'WhatsApp 24/7'}</span>
           </a>
           <a 
-            href="tel:+966576124752"
+            href="tel:+966558327508"
             className="flex items-center gap-1 bg-amber-700 hover:bg-amber-800 text-white px-2.5 py-1 rounded-md text-xs font-bold transition-colors"
           >
             <Phone className="w-3.5 h-3.5" />
