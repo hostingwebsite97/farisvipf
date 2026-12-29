@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
+import Seo from '../components/Seo';
 import { Phone, Mail, MapPin, QrCode, Download, Sparkles, CheckCircle2, MessageSquare, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { useWhatsApp } from '../hooks/useWhatsApp';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -53,11 +53,8 @@ export default function Contact() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-24 text-left rtl:text-right">
+      <Seo title="Contact Faris VIP Umrah Transport | 24/7 WhatsApp +966 55 832 7508" description="Contact Faris VIP Umrah Transport 24/7 on WhatsApp +966 55 832 7508 for Jeddah Airport, Makkah and Madinah transfers, Ziyarat tours and group bookings." path="/contact" />
       <PageCustomRenderer pageKey="contact" position="top" />
-      <Helmet>
-        <title>{isAr ? `اتصل بنا ورمز QR | ${companyName}` : `Contact Us & QR Codes | ${companyName}`}</title>
-        <meta name="description" content={isAr ? 'تواصل مع فريق خدمة عملاء فارس لنقل المعتمرين 24/7 وا مسح رموز QR الخاصة بالموقع والواتساب.' : 'Contact Faris VIP Umrah Transport 24/7 and scan our permanent Website & WhatsApp QR codes.'} />
-      </Helmet>
       <Breadcrumbs items={[{ label: t('contact') || 'Contact Us' }]} />
 
       {/* Header Banner */}

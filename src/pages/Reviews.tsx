@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { 
   Star, 
   ShieldCheck, 
@@ -244,15 +244,7 @@ export default function Reviews() {
 
   return (
     <div className="bg-[#F4F6F9] min-h-screen pb-28 text-left rtl:text-right font-sans">
-      <Helmet>
-        <title>{isAr ? `آراء المعتمرين والتقييمات الموثقة | ${companyName}` : `Verified Pilgrim Reviews & Testimonials | ${companyName}`}</title>
-        <meta 
-          name="description" 
-          content={isAr 
-            ? 'اقرأ تجارب ضيوف الرحمن مع خدمات النقل الفاخر بين مطار جدة، مكة المكرمة والمدينة المنورة. شارك تقييمك الموثق.' 
-            : 'Explore verified pilgrim reviews for VIP Umrah transport between Jeddah Airport, Makkah & Madinah. Submit your authenticated feedback.'} 
-        />
-      </Helmet>
+      <Seo title="Pilgrim Reviews & Testimonials | Faris VIP Umrah Transport" description="Read verified pilgrim reviews of Faris VIP Umrah Transport for Jeddah Airport, Makkah and Madinah private transfers, Ziyarat tours and VIP chauffeur service." path="/reviews" />
       
       <Breadcrumbs items={[{ label: isAr ? 'تقييمات ضيوف الرحمن' : 'Client Reviews' }]} />
 

@@ -1,7 +1,7 @@
 import React from 'react';
+import Seo from '../components/Seo';
 import { useTranslation } from 'react-i18next';
 import { useSiteSettings } from '../context/SiteSettingsContext';
-import { Helmet } from 'react-helmet-async';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PageCustomRenderer from '../components/PageCustomRenderer';
 import { Shield, Star, Users, MapPin } from 'lucide-react';
@@ -13,11 +13,8 @@ export default function About() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-20">
+      <Seo title="About Us | Faris VIP Umrah Transport Saudi Arabia" description="Faris VIP Umrah Transport provides 24/7 private chauffeur transfers between Jeddah Airport, Makkah, Madinah, Taif and Badr with fixed prices and a modern VIP fleet." path="/about-us" />
       <PageCustomRenderer pageKey="about" position="top" />
-      <Helmet>
-        <title>{isAr ? `من نحن | ${companyName}` : `About Us | Faris VIP Umrah Transport`}</title>
-        <meta name="description" content="Learn about Faris VIP Umrah Transport. We provide safe, comfortable, and luxurious transport for Umrah pilgrims in Saudi Arabia with experienced drivers." />
-      </Helmet>
       
       <Breadcrumbs items={[{ label: t('about') || 'About Us' }]} />
 

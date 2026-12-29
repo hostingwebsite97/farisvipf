@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { useSearchParams } from 'react-router-dom';
 import BookingWidget, { Vehicle } from '../components/BookingWidget';
-import { Helmet } from 'react-helmet-async';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { ShieldCheck, Clock, Award, CheckCircle2, Sparkles, Users, Briefcase } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -53,11 +53,8 @@ export default function Booking() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-32 text-left rtl:text-right">
+      <Seo title="Book VIP Umrah Taxi Online | Faris VIP Umrah Transport" description="Book your VIP Umrah taxi online in minutes: Jeddah Airport to Makkah from 200 SAR, Makkah to Madinah from 400 SAR. Fixed prices, pay cash or card after the trip." path="/booking" />
       <PageCustomRenderer pageKey="booking" position="top" />
-      <Helmet>
-        <title>{isAr ? `حجز مواصلات العمرة الفاخرة | ${companyName}` : `Instant VIP Umrah Transport Booking | ${companyName}`}</title>
-        <meta name="description" content="Book VIP Umrah transfers between Jeddah Airport, Makkah, and Madinah. Real-time estimate ranges, chauffeur meet & greet, and instant WhatsApp booking confirmation." />
-      </Helmet>
       <Breadcrumbs items={[{ label: t('booking_title') || 'Booking' }]} />
 {/* Header Banner */}
       <div className="bg-[var(--color-saudi-green)] py-8 sm:py-12 md:py-16 text-center text-white relative overflow-hidden shadow-sm px-4">

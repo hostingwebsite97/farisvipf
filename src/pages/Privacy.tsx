@@ -1,6 +1,6 @@
 import React from 'react';
+import Seo from '../components/Seo';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { ShieldCheck } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PageCustomRenderer from '../components/PageCustomRenderer';
@@ -11,11 +11,8 @@ export default function Privacy() {
 
   return (
     <div className="bg-[var(--color-soft-ivory)] min-h-screen pb-20">
+      <Seo title="Privacy Policy | Faris VIP Umrah Transport" description="Privacy policy of Faris VIP Umrah Transport: how we protect your booking details, phone number and travel information for Makkah, Madinah and Jeddah transfers." path="/privacy" />
       <PageCustomRenderer pageKey="privacy" position="top" />
-      <Helmet>
-        <title>Privacy Policy | Faris VIP Umrah Transport</title>
-        <meta name="description" content="Privacy Policy for Faris VIP Umrah Transport. Learn how we collect, use, and protect your data, including Google AdSense compliance." />
-      </Helmet>
       
       <Breadcrumbs items={[{ label: t('privacy') || 'Privacy Policy' }]} />
 

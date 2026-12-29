@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import Seo from '../components/Seo';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { 
   Users, 
@@ -15,7 +16,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useVehiclesSnapshot } from '../hooks/useVehiclesSnapshot';
-import { Helmet } from 'react-helmet-async';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useBookingTracker } from '../context/BookingTrackerContext';
 import { useWhatsApp } from '../hooks/useWhatsApp';
@@ -143,11 +143,8 @@ export default function Vehicles() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen text-[var(--color-dark-charcoal)]">
+      <Seo title="VIP Umrah Fleet: Camry, Lexus, Staria, GMC Yukon XL | Faris VIP" description="Choose your Umrah car: Toyota Camry from 150 SAR, Lexus ES, Hyundai Staria VIP, GMC Yukon XL, HiAce, Coaster and luxury bus for families and groups in Saudi Arabia." path="/vehicles" />
       <PageCustomRenderer pageKey="vehicles" position="top" />
-      <Helmet>
-        <title>{isAr ? 'أسطول السيارات الفاخرة | ' : 'Our VIP Fleet | '}{companyName}</title>
-        <meta name="description" content={isAr ? 'تصفح أسطول سياراتنا الفاخرة للعمرة، شاملة جمس يوكون، مرسيدس، وهيونداي ستاريا مع توضيح المواصفات التفصيلية وسعة الركاب.' : 'Browse our premium Umrah fleet including GMC Yukon, Mercedes S-Class, and Hyundai Staria with detailed specs and pax capacity.'} />
-      </Helmet>
       <Breadcrumbs items={[{ label: t('vehicles') || 'Our Fleet' }]} />
 {/* Hero Header */}
       <section className="bg-white border-b border-slate-200/80 pt-8 pb-10 sm:pt-12 sm:pb-14 shadow-2xs">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import { useTranslation } from 'react-i18next';
 import { INITIAL_BLOGS } from '../data/initialBlogs';
 import { BlogPost } from '../types/blog';
@@ -29,6 +30,7 @@ export default function Blogs() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+      <Seo title="Umrah Transport Guides & Travel Tips | Faris VIP Blog" description="Guides for Umrah travellers: Jeddah Airport transfers, Makkah to Madinah by car, Ziyarat places, Taif and Badr trips, and choosing the right VIP vehicle." path="/blogs" />
       <div className="max-w-6xl mx-auto">
         {selectedBlog ? (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">

@@ -1,9 +1,9 @@
 import React from 'react';
+import Seo from '../components/Seo';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { Plane, Map, ShieldCheck, Clock, MapPin, Sparkles, CheckCircle2, ArrowRight, MessageSquare, Car, PhoneCall, Compass } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { useWhatsApp } from '../hooks/useWhatsApp';
 import AdBanner from '../components/AdBanner';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -109,17 +109,8 @@ export default function Services() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-24 text-[var(--color-dark-charcoal)]">
+      <Seo title="Umrah Transport Services: Airport, Ziyarat & VIP Transfers | Faris VIP" description="Airport transfers, Makkah and Madinah Ziyarat tours, Taif day trips, Badr route and full-day private chauffeur from 600 SAR. 24/7 VIP Umrah transport in Saudi Arabia." path="/services" />
       <PageCustomRenderer pageKey="services" position="top" />
-      <Helmet>
-        <title>{isAr ? 'خدمات النقل للعمرة | مكة، المدينة، ومطار جدة' : 'Umrah Transport Services | Mecca, Madinah & Jeddah Airport'}</title>
-        <meta 
-          name="description" 
-          content={isAr 
-            ? 'خدمات النقل الفاخر للعمرة بين مكة المكرمة، المدينة المنورة، ومطار جدة الدولي مع أحدث سيارات 2025/2026 وسائقين محترفين.' 
-            : 'Premium Umrah transportation services between Mecca, Madinah, and Jeddah International Airport (JED) with modern 2025/2026 fleet.'} 
-        />
-        <meta name="keywords" content="Makkah airport transfer, Madinah airport transfer, Jeddah airport taxi, Makkah Madinah transport, Mecca Ziyarat, Madinah Ziyarat, GMC Umrah transfer, مواصلات مكة, مطار جدة" />
-      </Helmet>
       <Breadcrumbs items={[{ label: t('services') || 'Services' }]} />
 {/* TOP HEADER */}
       <section className="bg-white border-b border-slate-200/80 pt-12 pb-10 sm:pt-16 sm:pb-12 text-center shadow-2xs">

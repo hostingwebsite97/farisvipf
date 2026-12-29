@@ -1,6 +1,6 @@
 import React from 'react';
+import Seo from '../components/Seo';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { 
   Sparkles, 
@@ -28,15 +28,8 @@ export default function Ziyarat() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-20">
+      <Seo title="Makkah & Madinah Ziyarat Tours by Private Car | Faris VIP" description="Private Ziyarat tours: Cave of Hira, Mount Uhud, Masjid Quba, Qiblatayn and historic sites. Makkah Ziyarat from 200 SAR, Madinah Ziyarat from 200 SAR with driver." path="/ziyarat" />
       <PageCustomRenderer pageKey="ziyarat" position="top" />
-      <Helmet>
-        <title>{isAr ? 'جولات المزارات | فارس للنقل' : 'Ziyarat Tours | Faris VIP Transport'}</title>
-        <meta 
-          name="description" 
-          content={isAr ? 'استكشف المعالم التاريخية والإسلامية المقدسة في مكة المكرمة والمدينة المنورة مع خدمة النقل الفاخر والخريطة التفاعلية.' : 'Explore the sacred historical sites in Makkah (Cave of Hira, Thawr, Arafat, Mina) and Madinah (Masjid Quba, Mount Uhud, Qiblatayn, Seven Mosques) with our interactive Ziyarat route map and luxury private transport.'} 
-        />
-        <meta name="keywords" content="Ziyarat transport Makkah, Ziyarat transport Madinah, Makkah Ziyarat tour, Madinah Ziyarat tour, نقل زيارات مكة, نقل زيارات المدينة" />
-      </Helmet>
       <Breadcrumbs items={[{ label: isAr ? 'جولات المزارات' : (t('service_ziyarat') || 'Ziyarat Tours') }]} />
 {/* Hero Header */}
       <div className="bg-white border-b border-slate-200/80 py-10 md:py-14 text-center shadow-2xs">

@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import Seo from '../components/Seo';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { useTranslation } from 'react-i18next';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { Users, Briefcase, Sparkles, Check, ArrowRight, MessageSquare, Search, Filter, Phone, ChevronLeft, ChevronRight, Eye, LayoutGrid } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useWhatsApp } from '../hooks/useWhatsApp';
-import { Helmet } from 'react-helmet-async';
 import AdBanner from '../components/AdBanner';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import PageCustomRenderer from '../components/PageCustomRenderer';
@@ -364,16 +364,7 @@ export default function RoutesRates() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-gray-800">
-      <Helmet>
-        <title>{isAr ? 'أسعار ومسارات التوصيل | تاكسي مكة والمدينة وجدة' : 'Routes & Fixed Fares | Makkah & Madinah Luxury Fleet'}</title>
-        <meta 
-          name="description" 
-          content={isAr 
-            ? 'اطلع على قائمة الأسعار الشاملة والمسارات المعتمدة لتنقلات العمرة والمطارات مع جمس 2025 وسياراتنا الفاخرة.'
-            : 'Explore full fleet fixed rates & routes for Umrah VIP transfers including FORD EXPEDITION, FORD TAURUS, Staria and private buses.'
-          } 
-        />
-      </Helmet>
+      <Seo title="Umrah Taxi Routes & Fixed Rates 2026 | Faris VIP Umrah Transport" description="Fixed Umrah taxi rates: Jeddah Airport to Makkah 200 SAR, Makkah to Madinah 400 SAR, Madinah Airport to hotel 150 SAR, Ziyarat from 200 SAR. No hidden charges." path="/routes-rates" />
 
       {/* Hero Header */}
       <section className="bg-radial from-[var(--color-saudi-green)] to-[#003824] text-white pt-8 pb-7 sm:pb-9 shadow-md">

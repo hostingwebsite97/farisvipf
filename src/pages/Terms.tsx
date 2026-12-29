@@ -1,6 +1,6 @@
 import React from 'react';
+import Seo from '../components/Seo';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { FileText } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PageCustomRenderer from '../components/PageCustomRenderer';
@@ -11,11 +11,8 @@ export default function Terms() {
 
   return (
     <div className="bg-[var(--color-soft-ivory)] min-h-screen pb-20">
+      <Seo title="Terms & Conditions | Faris VIP Umrah Transport" description="Terms and conditions for booking VIP Umrah transport with Faris VIP: fixed rates, free 60-minute airport waiting, cancellation and payment policy." path="/terms" />
       <PageCustomRenderer pageKey="terms" position="top" />
-      <Helmet>
-        <title>Terms & Conditions | Faris VIP Umrah Transport</title>
-        <meta name="description" content="Terms and conditions for VIP Umrah private chauffeur and transportation services in Saudi Arabia." />
-      </Helmet>
       
       <Breadcrumbs items={[{ label: t('terms') || 'Terms & Conditions' }]} />
       

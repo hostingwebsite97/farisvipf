@@ -1,4 +1,5 @@
 import { VisualText, VisualSection, VisualImage, VisualDiv, VisualButton } from '../components/VisualElements';
+import Seo from '../components/Seo';
 import { useState, useEffect, useMemo } from "react";
 import ResponsiveImage from '../components/ResponsiveImage';
 import { Suspense, lazy } from 'react';
@@ -22,7 +23,6 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import QuickBookPills from '../components/QuickBookPills';
-import { Helmet } from 'react-helmet-async';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useBookingTracker } from '../context/BookingTrackerContext';
 import { useTranslation } from 'react-i18next';
@@ -195,16 +195,8 @@ export default function Home() {
 
   return (
     <div className="bg-white text-[var(--color-dark-charcoal)] flex flex-col">
+      <Seo title="Faris VIP Umrah Transport | VIP Umrah Taxi Makkah, Madinah & Jeddah" description="VIP Umrah taxi in Makkah, Madinah & Jeddah. Jeddah Airport to Makkah from 200 SAR, Makkah to Madinah from 400 SAR. 24/7 WhatsApp booking: +966 55 832 7508." path="/" />
       <PageCustomRenderer pageKey="home" position="top" />
-      <Helmet>
-        <title>{isAr ? `${companyName} | أفضل خدمة توصيل ونقل معتمرين VIP في السعودية` : `VIP Umrah Taxi & Private Transfers Saudi Arabia`}</title>
-        <meta name="description" content={isAr ? `خدمة نقل وتوصيل المعتمرين VIP على مدار 24 ساعة بين مطار جدة، فنادق مكة المكرمة والحرم، المدينة المنورة، ومزارات الطائف وبدر بأفضل الأسعار وأحدث السيارات.` : `Book Faris VIP Umrah Transport for premium VIP Umrah taxi services, private transfers in Saudi Arabia, and reliable Jeddah to Makkah transport.`} />
-        <meta name="keywords" content="VIP Umrah Taxi, Private Transfers Saudi Arabia, Jeddah to Makkah Transport, Faris VIP Umrah Transport, VIP Umrah transport Saudi Arabia, Umrah taxi, Makkah to Madinah transport" />
-        <meta name="geo.region" content="SA-02" />
-        <meta name="geo.placename" content="Makkah, Saudi Arabia" />
-        <meta name="target_country" content="Saudi Arabia" />
-        <link rel="canonical" href={`https://${websiteDomain}/`} />
-      </Helmet>
 
       {/* 1. HERO SECTION WITH AUTO BACKGROUND CAROUSEL (MECCA, MADINAH & GHAR-E-SOOR) */}
       <VisualSection id="hero_section" style={getSectionStyle('hero', 1)} className="relative pt-4 pb-8 sm:pt-6 sm:pb-10 lg:pt-6 lg:pb-8 xl:pt-10 xl:pb-12 overflow-hidden flex items-center min-h-[480px] lg:min-h-[460px] xl:min-h-[520px] border-b border-gray-200/70">

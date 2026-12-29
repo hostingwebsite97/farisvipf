@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
+import Seo from '../components/Seo';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PageCustomRenderer from '../components/PageCustomRenderer';
 
@@ -20,11 +20,8 @@ export default function Faq() {
 
   return (
     <div className="bg-[#F1F4F8] min-h-screen pb-20">
+      <Seo title="Umrah Taxi FAQs: Prices, Booking & Payment | Faris VIP" description="Answers about Umrah taxi prices, WhatsApp booking, cash and card payment, free 60-minute airport waiting and flight delay policy for Makkah, Madinah and Jeddah." path="/faq" />
       <PageCustomRenderer pageKey="faq" position="top" />
-      <Helmet>
-        <title>{isAr ? 'الأسئلة الشائعة | شركة فارس للنقل' : 'FAQ | Faris VIP Umrah Transport'}</title>
-        <meta name="description" content={isAr ? 'إجابات على أكثر الأسئلة شيوعاً حول حجز خدمات النقل والتوصيل للعمرة والزيارات بين مكة المكرمة والمدينة المنورة ومطار جدة.' : 'Frequently asked questions about VIP Umrah transportation, pricing, luggage allowance, and bookings across Saudi Arabia.'} />
-      </Helmet>
       <Breadcrumbs items={[{ label: t('faq') || 'FAQ' }]} />
 
       <div className="bg-white border-b border-slate-200/80 py-12 text-center shadow-2xs">

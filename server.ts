@@ -2504,24 +2504,28 @@ async function startServer() {
       allSettings.forEach(s => settingsObj[s.key] = s.value);
       const domain = settingsObj.websiteDomain || "FarisVIPUmrahTransport.com";
       
-      const routes = [
-        "",
-        "about-us",
-        "vehicles",
-        "routes-rates",
-        "services",
-        "ziyarat",
-        "faq",
-        "contact",
-        "terms",
-        "privacy",
-        "booking"
+      const routes: Array<[string, string]> = [
+        ["", "1.0"],
+        ["about-us", "0.8"],
+        ["vehicles", "0.9"],
+        ["routes-rates", "0.9"],
+        ["services", "0.8"],
+        ["ziyarat", "0.9"],
+        ["faq", "0.7"],
+        ["blogs", "0.8"],
+        ["reviews", "0.7"],
+        ["contact", "0.7"],
+        ["terms", "0.5"],
+        ["privacy", "0.5"],
+        ["booking", "0.5"],
+        ["track", "0.5"]
       ];
 
-      const urlset = routes.map(route => `  <url>
+      const urlset = routes.map(([route, priority]) => `  <url>
     <loc>https://${domain}/${route}</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>${route === "" ? "1.0" : "0.8"}</priority>
+    <priority>${priority}</priority>
   </url>`).join('\n');
 
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -2543,6 +2547,11 @@ ${urlset}
       const domain = settingsObj.websiteDomain || "FarisVIPUmrahTransport.com";
       const robots = `User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+Disallow: /api/
 Sitemap: https://${domain}/sitemap.xml`;
       res.header("Content-Type", "text/plain");
       res.send(robots);
